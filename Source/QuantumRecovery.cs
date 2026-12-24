@@ -1,0 +1,57 @@
+using System.Collections.Generic;
+using RimWorld;
+using Verse;
+
+namespace Lilly.QuantumBed
+{
+    public class CompProperties_QuantumRecovery : CompProperties
+    {
+        public CompProperties_QuantumRecovery() { compClass = typeof(CompQuantumRecovery); }
+    }
+
+    public class CompQuantumRecovery : ThingComp
+    {
+        private readonly List<Hediff> removable = new List<Hediff>();
+
+        public override void CompTickRare()
+        {
+            base.CompTickRare();
+            var bed = parent as Building_Bed;
+            if (bed == null || !bed.Spawned) return;
+            foreach (Pawn pawn in bed.CurOccupants)
+            {
+                if (pawn == null || pawn.Dead || pawn.health == null) continue;
+                Recover(pawn);
+            }
+        }
+
+        private void Recover(Pawn pawn)
+        {
+            // Only occupants actually lying in this bed are processed.
+            if (pawn.needs != null)
+            {
+                if (pawn.needs.rest != null) pawn.needs.rest.CurLevelPercentage = 1f;
+                if (pawn.needs.mood != null) pawn.needs.mood.CurLevelPercentage = 1f;
+            }
+
+            var health = pawn.health;
+            var set = health.hediffSet;
+            removable.Clear();
+            foreach (Hediff h in set.hediffs)
+            {
+                // Do not remove implants, prosthetics, genes or other beneficial effects.
+                if (h is Hediff_Injury || h is Hediff_MissingPart)
+                    removable.Add(h);
+            }
+            foreach (Hediff h in removable)
+            {
+                if (!set.hediffs.Contains(h)) continue;
+                if (h is Hediff_MissingPart && h.Part != null)
+                    health.RestorePart(h.Part);
+                else
+                    health.RemoveHediff(h);
+            }
+            removable.Clear();
+        }
+    }
+}
