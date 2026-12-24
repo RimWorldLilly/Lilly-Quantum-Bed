@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LQB_Heal>해로운 건강 상태 제거</LQB_Heal>
+  <LQB_RestoreParts>결손 신체 부위 복원</LQB_RestoreParts>
+  <LQB_AllNeeds>기타 욕구 회복</LQB_AllNeeds>
+  <LQB_Mood>기분 회복</LQB_Mood>
+  <LQB_Rest>휴식 회복</LQB_Rest>
+  <LQB_Slots>동시 사용 인원</LQB_Slots>
+</LanguageData>
