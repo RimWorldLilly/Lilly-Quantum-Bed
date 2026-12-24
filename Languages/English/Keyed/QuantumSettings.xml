@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LanguageData>
+  <LQB_Heal>Remove harmful health conditions</LQB_Heal>
+  <LQB_RestoreParts>Restore missing body parts</LQB_RestoreParts>
+  <LQB_AllNeeds>Restore other needs</LQB_AllNeeds>
+  <LQB_Mood>Restore mood</LQB_Mood>
+  <LQB_Rest>Restore rest</LQB_Rest>
+  <LQB_Slots>Shared bed capacity</LQB_Slots>
+</LanguageData>
