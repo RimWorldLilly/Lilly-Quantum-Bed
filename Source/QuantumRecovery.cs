@@ -34,7 +34,7 @@ namespace Lilly.QuantumBed
                 if ((settings == null || settings.mood) && pawn.needs.mood != null) pawn.needs.mood.CurLevelPercentage = 1f;
                 if ((settings == null || settings.allNeeds) && pawn.needs.AllNeeds != null)
                     foreach (var need in pawn.needs.AllNeeds)
-                        if (need != null) need.CurLevelPercentage = 1f;
+                        if (need != null && need != pawn.needs.rest && need != pawn.needs.mood) need.CurLevelPercentage = 1f;
             }
 
             if (settings != null && !settings.heal) return;
