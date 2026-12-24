@@ -1,0 +1,77 @@
+using System.Collections.Generic;
+using HarmonyLib;
+using RimWorld;
+using Verse;
+
+namespace Lilly.QuantumBed
+{
+    [StaticConstructorOnStartup]
+    public static class QuantumStartup
+    {
+        static QuantumStartup() { new Harmony("Lilly.QuantumBed").PatchAll(); }
+        public const int Slots = 32;
+        public static bool IsQuantum(Building_Bed bed) => bed != null && bed.def.defName == "Lilly_QuantumBed";
+    }
+
+    [HarmonyPatch(typeof(Building_Bed), "get_SleepingSlotsCount")]
+    public static class QuantumSlots
+    {
+        public static void Postfix(Building_Bed __instance, ref int __result)
+        {
+            if (QuantumStartup.IsQuantum(__instance)) __result = QuantumStartup.Slots;
+        }
+    }
+
+    // All virtual slots share the same physical head and foot positions.
+    [HarmonyPatch(typeof(Building_Bed), nameof(Building_Bed.GetSleepingSlotPos))]
+    public static class QuantumHead
+    {
+        public static bool Prefix(Building_Bed __instance, int index, ref IntVec3 __result)
+        {
+            if (!QuantumStartup.IsQuantum(__instance)) return true;
+            __result = BedUtility.GetSleepingSlotPos(0, __instance.Position, __instance.Rotation, __instance.def.size);
+            return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(Building_Bed), nameof(Building_Bed.GetFootSlotPos))]
+    public static class QuantumFeet
+    {
+        public static bool Prefix(Building_Bed __instance, int index, ref IntVec3 __result)
+        {
+            if (!QuantumStartup.IsQuantum(__instance)) return true;
+            __result = BedUtility.GetFeetSlotPos(0, __instance.Position, __instance.Rotation, __instance.def.size);
+            return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(Building_Bed), nameof(Building_Bed.GetCurOccupant))]
+    public static class QuantumOccupant
+    {
+        public static bool Prefix(Building_Bed __instance, int slotIndex, ref Pawn __result)
+        {
+            if (!QuantumStartup.IsQuantum(__instance)) return true;
+            __result = null;
+            if (!__instance.Spawned || slotIndex < 0 || slotIndex >= QuantumStartup.Slots) return false;
+            // Identify the actual bed through the job target, not merely the cell.
+            List<Thing> things = __instance.Map.thingGrid.ThingsListAt(__instance.GetSleepingSlotPos(0));
+            int index = 0;
+            for (int i = 0; i < things.Count; i++)
+            {
+                Pawn p = things[i] as Pawn;
+                if (p == null || p.CurJob == null || !p.GetPosture().InBed() || p.CurJob.targetA.Thing != __instance) continue;
+                if (index++ == slotIndex) { __result = p; break; }
+            }
+            return false;
+        }
+    }
+
+    [HarmonyPatch(typeof(CompAssignableToPawn), "get_MaxAssignedPawnsCount")]
+    public static class QuantumOwners
+    {
+        public static void Postfix(CompAssignableToPawn __instance, ref int __result)
+        {
+            if (QuantumStartup.IsQuantum(__instance.parent as Building_Bed)) __result = QuantumStartup.Slots;
+        }
+    }
+}
