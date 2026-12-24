@@ -27,22 +27,24 @@ namespace Lilly.QuantumBed
 
         private void Recover(Pawn pawn)
         {
+            var settings = QuantumMod.Settings;
             if (pawn.needs != null)
             {
-                if (pawn.needs.rest != null) pawn.needs.rest.CurLevelPercentage = 1f;
-                if (pawn.needs.mood != null) pawn.needs.mood.CurLevelPercentage = 1f;
-                if (pawn.needs.AllNeeds != null)
+                if ((settings == null || settings.rest) && pawn.needs.rest != null) pawn.needs.rest.CurLevelPercentage = 1f;
+                if ((settings == null || settings.mood) && pawn.needs.mood != null) pawn.needs.mood.CurLevelPercentage = 1f;
+                if ((settings == null || settings.allNeeds) && pawn.needs.AllNeeds != null)
                     foreach (var need in pawn.needs.AllNeeds)
                         if (need != null) need.CurLevelPercentage = 1f;
             }
 
+            if (settings != null && !settings.heal) return;
             var health = pawn.health;
             var set = health.hediffSet;
             removable.Clear();
             foreach (Hediff h in set.hediffs)
             {
                 // Preserve implants and beneficial conditions.
-                if (h.def.isBad && !(h is Hediff_AddedPart))
+                if (h.def.isBad && !(h is Hediff_AddedPart) && ((settings == null || settings.restoreParts) || !(h is Hediff_MissingPart)))
                     removable.Add(h);
             }
             foreach (Hediff h in removable)
