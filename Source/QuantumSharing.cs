@@ -9,7 +9,7 @@ namespace Lilly.QuantumBed
     public static class QuantumStartup
     {
         static QuantumStartup() { new Harmony("Lilly.QuantumBed").PatchAll(); }
-        public const int Slots = 32;
+        public static int Slots => QuantumMod.Settings?.slots ?? 32;
         public static bool IsQuantum(Building_Bed bed) => bed != null && bed.def.defName == "Lilly_QuantumBed";
     }
 
