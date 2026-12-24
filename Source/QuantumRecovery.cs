@@ -27,11 +27,13 @@ namespace Lilly.QuantumBed
 
         private void Recover(Pawn pawn)
         {
-            // Only occupants actually lying in this bed are processed.
             if (pawn.needs != null)
             {
                 if (pawn.needs.rest != null) pawn.needs.rest.CurLevelPercentage = 1f;
                 if (pawn.needs.mood != null) pawn.needs.mood.CurLevelPercentage = 1f;
+                if (pawn.needs.AllNeeds != null)
+                    foreach (var need in pawn.needs.AllNeeds)
+                        if (need != null) need.CurLevelPercentage = 1f;
             }
 
             var health = pawn.health;
@@ -39,8 +41,8 @@ namespace Lilly.QuantumBed
             removable.Clear();
             foreach (Hediff h in set.hediffs)
             {
-                // Do not remove implants, prosthetics, genes or other beneficial effects.
-                if (h is Hediff_Injury || h is Hediff_MissingPart)
+                // Preserve implants and beneficial conditions.
+                if (h.def.isBad && !(h is Hediff_AddedPart))
                     removable.Add(h);
             }
             foreach (Hediff h in removable)
