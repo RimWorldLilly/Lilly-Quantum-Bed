@@ -1,2 +1,7 @@
+1.1.1
+- Add configurable shared virtual sleeping slots and Harmony patches.
+- Add health and need recovery settings and Korean/English translations.
+- Physical building overlap remains unimplemented.
+
 1.0.1
 - Initial quantum bed definition and occupant recovery component.
