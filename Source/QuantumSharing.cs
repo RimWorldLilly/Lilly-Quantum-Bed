@@ -75,3 +75,25 @@ namespace Lilly.QuantumBed
         }
     }
 }
+
+namespace Lilly.QuantumBed
+{
+    [HarmonyPatch(typeof(CompAssignableToPawn), "get_TotalSlots")]
+    public static class QuantumTotalSlots
+    {
+        public static void Postfix(CompAssignableToPawn __instance, ref int __result)
+        {
+            if (QuantumStartup.IsQuantum(__instance.parent as Building_Bed)) __result = QuantumStartup.Slots;
+        }
+    }
+
+    [HarmonyPatch(typeof(CompAssignableToPawn), "get_HasFreeSlot")]
+    public static class QuantumFreeSlots
+    {
+        public static void Postfix(CompAssignableToPawn __instance, ref bool __result)
+        {
+            if (QuantumStartup.IsQuantum(__instance.parent as Building_Bed))
+                __result = __instance.AssignedPawnsForReading.Count < QuantumStartup.Slots;
+        }
+    }
+}
