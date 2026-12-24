@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ThingDef ParentName="BedBase">
+    <defName>Lilly_QuantumBed</defName>
+    <label>quantum bed</label>
+    <description>A bed that restores the health and needs of its occupants through quantum recovery.</description>
+    <graphicData>
+      <texPath>Things/Building/Furniture/Bed/Bed</texPath>
+      <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(2,2)</drawSize>
+    </graphicData>
+    <size>(1,2)</size>
+    <statBases>
+      <MaxHitPoints>500</MaxHitPoints>
+      <WorkToBuild>1000</WorkToBuild>
+      <BedRestEffectiveness>2</BedRestEffectiveness>
+      <Comfort>1</Comfort>
+      <ImmunityGainSpeedFactor>2</ImmunityGainSpeedFactor>
+      <SurgerySuccessChanceFactor>2</SurgerySuccessChanceFactor>
+      <Beauty>20</Beauty>
+    </statBases>
+    <costList><Steel>100</Steel><ComponentIndustrial>10</ComponentIndustrial></costList>
+    <comps><li Class="Lilly.QuantumBed.CompProperties_QuantumRecovery" /></comps>
+  </ThingDef>
+</Defs>
