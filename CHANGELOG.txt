@@ -1,3 +1,6 @@
+1.1.27
+- [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
+
 1.1.26
 - [빌드] .NET SDK 10 기반 GitHub Actions 자동 빌드 및 DLL 반영 구성.
 - [수정] Build.bat에서 RimWorld 1.7 및 Harmony 참조 DLL을 사전 검사.
@@ -10,3 +13,4 @@
 
 1.0.1
 - Initial quantum bed definition and occupant recovery component.
+
