@@ -4,7 +4,7 @@
   <author>Lilly</author>
   <packageId>Lilly.QuantumBed</packageId>
   <url>https://github.com/RimWorldLilly/Lilly-Quantum-Bed</url>
-  <modIconPath>Textures/Lilly_64</modIconPath>
+  <modIconPath>Lilly_64</modIconPath>
   <supportedVersions><li>1.7</li></supportedVersions>
   <modDependencies><li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl></li></modDependencies>
   <loadAfter><li>brrainz.harmony</li></loadAfter>
@@ -12,6 +12,6 @@
 
 More details: https://github.com/RimWorldLilly/Lilly-Quantum-Bed/blob/main/README.md
 Source code: https://github.com/RimWorldLilly/Lilly-Quantum-Bed</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.1.27</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">1.1.30</modVersion>
 </ModMetaData>
 
