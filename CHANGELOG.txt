@@ -1,3 +1,7 @@
+v1.1.32
+- [라이선스] 자체 제작 저작물에 GNU GPL v3.0 only (GPL-3.0-only) 적용 및 LICENSE 추가
+- [문서/About] 한국어·영어 저작권 및 라이선스 고지 추가
+
 1.1.31
 - [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
 
