@@ -1,3 +1,6 @@
+1.1.31
+- [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
+
 v1.1.30
 - [수정] Mod Settings 아이콘에 공통 Lilly_64.png를 추가하고 modIconPath를 올바른 리소스 키로 수정
 
@@ -16,4 +19,5 @@ v1.1.30
 
 1.0.1
 - Initial quantum bed definition and occupant recovery component.
+
 
