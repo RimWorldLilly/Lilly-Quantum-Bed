@@ -1,3 +1,6 @@
+v1.1.30
+- [수정] Mod Settings 아이콘에 공통 Lilly_64.png를 추가하고 modIconPath를 올바른 리소스 키로 수정
+
 1.1.27
 - [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
 
