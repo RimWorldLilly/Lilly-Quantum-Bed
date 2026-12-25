@@ -1,3 +1,6 @@
+v1.1.33
+- [About] 양자 침대의 건물 정보, 건설 비용, 능력치, 공유 슬롯 방식, 회복 효과 및 모드 옵션 설명 보강
+
 v1.1.32
 - [라이선스] 자체 제작 저작물에 GNU GPL v3.0 only (GPL-3.0-only) 적용 및 LICENSE 추가
 - [문서/About] 한국어·영어 저작권 및 라이선스 고지 추가
@@ -5,7 +8,7 @@ v1.1.32
 1.1.31
 - [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
 
-v1.1.30
+1.1.30
 - [수정] Mod Settings 아이콘에 공통 Lilly_64.png를 추가하고 modIconPath를 올바른 리소스 키로 수정
 
 1.1.27
@@ -23,5 +26,3 @@ v1.1.30
 
 1.0.1
 - Initial quantum bed definition and occupant recovery component.
-
-

@@ -8,7 +8,44 @@
   <supportedVersions><li>1.7</li></supportedVersions>
   <modDependencies><li><packageId>brrainz.harmony</packageId><displayName>Harmony</displayName><steamWorkshopUrl>steam://url/CommunityFilePage/2009463077</steamWorkshopUrl></li></modDependencies>
   <loadAfter><li>brrainz.harmony</li></loadAfter>
-  <description>양자 침대에서 휴식하는 폰의 건강과 욕구를 회복합니다.
+  <description>양자 침대는 하나의 침대에 여러 정착민을 동시에 배정해 같은 수면 위치를 공유하도록 하는 특수 침대입니다. 일반 침대를 여러 개 겹쳐 짓는 방식이 아니라, 양자 침대 한 개의 가상 수면 슬롯을 확장하는 방식으로 작동합니다.
+
+[건물 정보]
+- 건물: 양자 침대
+- 크기: 1x2
+- 건설 비용: 강철 100개, 산업용 부품 10개
+- 기본 동시 사용 인원: 32명 (모드 옵션에서 1~256명으로 조정)
+- 주요 능력치: 휴식 효율 2.0, 편안함 1.0, 면역 획득 속도 x2, 수술 성공률 x2, 아름다움 20, 내구도 500
+
+[수면 중 회복 효과]
+침대에서 실제로 휴식 중인 폰에게 약 250틱마다 다음 효과를 적용합니다.
+- 휴식 욕구를 최대로 회복
+- 기분을 최대로 회복
+- 그 외 모든 욕구를 최대로 회복
+- 해로운 건강 상태 제거
+- 설정이 활성화된 경우 결손된 신체 부위 복원
+- 의수·의족 등 추가된 신체 부품과 임플란트는 제거하지 않음
+
+[모드 옵션]
+- 해로운 건강 상태 제거 사용 여부
+- 결손 신체 부위 복원 사용 여부
+- 기타 욕구, 기분, 휴식의 회복 여부를 각각 설정
+- 양자 침대의 동시 사용 인원 설정 (1~256명, 기본값 32명)
+
+[동작 방식 및 참고 사항]
+- 여러 폰이 동일한 침대의 가상 슬롯을 사용하며, 수면 위치도 공유합니다.
+- 별개의 침대 건물을 같은 좌표에 겹쳐 건설하는 기능은 제공하지 않습니다.
+- 회복 효과는 즉시 적용되지 않고 다음 회복 주기에 적용됩니다.
+- 외형에는 기본 침대 그래픽을 사용합니다.
+
+[English]
+Lilly Quantum Bed allows multiple pawns to use one bed at the same time by expanding its virtual sleeping slots. It does not stack separate bed buildings on the same tile.
+
+Building: 1x2 footprint; construction cost is 100 Steel and 10 Industrial Components. It has 500 hit points, 2.0 Bed Rest Effectiveness, 1.0 Comfort, 2x Immunity Gain Speed, 2x Surgery Success Chance, and 20 Beauty. The default capacity is 32 pawns and can be configured from 1 to 256.
+
+While pawns are actually resting in the bed, the mod periodically restores Rest, Mood, and other needs to full; removes harmful health conditions; and, when enabled, restores missing body parts. Added body parts such as prosthetics and implants are preserved. Recovery runs on the bed's rare tick interval (approximately every 250 ticks).
+
+Mod Options let you independently toggle health-condition removal, missing-part restoration, Rest, Mood, and other needs, and configure the shared capacity.
 
 More details: https://github.com/RimWorldLilly/Lilly-Quantum-Bed/blob/main/README.md
 Source code: https://github.com/RimWorldLilly/Lilly-Quantum-Bed
@@ -22,7 +59,5 @@ Source code: https://github.com/RimWorldLilly/Lilly-Quantum-Bed
 Copyright holder: Copyright (C) 2026 Lilly
 License: GNU General Public License v3.0 only (GPL-3.0-only)
 Full license text: https://github.com/RimWorldLilly/Lilly-Quantum-Bed/blob/main/LICENSE</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.1.32</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">1.1.33</modVersion>
 </ModMetaData>
-
-
