@@ -1,3 +1,7 @@
+v1.1.40
+
+----------------------------------------
+
 1.1.40
 - [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
 
