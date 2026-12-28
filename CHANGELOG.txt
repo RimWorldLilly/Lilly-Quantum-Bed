@@ -1,3 +1,6 @@
+1.1.40
+- [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
+
 1.1.38
 - [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
 
@@ -43,6 +46,7 @@ v1.1.32
 
 1.0.1
 - Initial quantum bed definition and occupant recovery component.
+
 
 
 
