@@ -1,3 +1,6 @@
+1.1.48
+- [문서] 공유 환자 중첩, 치료 접근 위치 및 빌드/인게임 검증 상태 설명 보완. 중복된 1.1.45 변경 이력 통합.
+
 1.1.47
 - [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
 
@@ -5,17 +8,11 @@
 - [수정] 같은 양자 침대를 이용하는 환자끼리는 공유 수면 칸에서 이동 충돌을 일으키지 않도록 수정.
 - [수정] 겹쳐 누운 환자별로 침대 주변의 서로 다른 의료진 접근 위치를 배정.
 
-1.1.45
-- [수정] 공유 슬롯 환자마다 서로 다른 치료 접근 위치를 사용하도록 수정해 의료진이 한 칸으로 몰리는 문제 완화.
-
 1.1.44
 - [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
 
 1.1.43
 - [수정] 치료 중 현재 작업 대상이 일시적으로 침대가 아닌 것으로 바뀐 환자도 공유 슬롯 점유자로 인식하도록 수정. 다른 침대를 명시적으로 대상으로 하는 폰은 제외.
-
-1.1.42
-- [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
 
 v1.1.40
 
