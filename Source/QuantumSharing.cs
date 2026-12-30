@@ -54,13 +54,22 @@ namespace Lilly.QuantumBed
             if (!QuantumStartup.IsQuantum(__instance)) return true;
             __result = null;
             if (!__instance.Spawned || slotIndex < 0 || slotIndex >= QuantumStartup.Slots) return false;
-            // Identify the actual bed through the job target, not merely the cell.
+
+            // All virtual slots share one cell, so return the next eligible pawn for each slot.
+            // Patients can temporarily switch away from LayDown while being tended. Only reject
+            // a pawn when its current job explicitly points to a different bed.
             List<Thing> things = __instance.Map.thingGrid.ThingsListAt(__instance.GetSleepingSlotPos(0));
             int index = 0;
             for (int i = 0; i < things.Count; i++)
             {
                 Pawn p = things[i] as Pawn;
-                if (p == null || p.CurJob == null || !p.GetPosture().InBed() || p.CurJob.targetA.Thing != __instance) continue;
+                if (p == null || p.CurJob == null || !p.GetPosture().InBed()) continue;
+
+                Building_Bed targetABed = p.CurJob.targetA.Thing as Building_Bed;
+                Building_Bed targetBBed = p.CurJob.targetB.Thing as Building_Bed;
+                if ((targetABed != null && targetABed != __instance) ||
+                    (targetBBed != null && targetBBed != __instance)) continue;
+
                 if (index++ == slotIndex) { __result = p; break; }
             }
             return false;

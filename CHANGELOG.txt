@@ -1,3 +1,6 @@
+1.1.43
+- [수정] 치료 중 현재 작업 대상이 일시적으로 침대가 아닌 것으로 바뀐 환자도 공유 슬롯 점유자로 인식하도록 수정. 다른 침대를 명시적으로 대상으로 하는 폰은 제외.
+
 1.1.42
 - [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
 
