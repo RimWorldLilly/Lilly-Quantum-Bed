@@ -76,6 +76,74 @@ namespace Lilly.QuantumBed
         }
     }
 
+    // Each virtual patient slot needs its own reachable approach cell for tending.
+    // Without this, all overlapping patients expose the same Pawn.InteractionCell and
+    // multiple doctors converge on one tile.
+    [HarmonyPatch(typeof(Pawn), "get_InteractionCell")]
+    public static class QuantumTreatmentInteractionCell
+    {
+        private static readonly IntVec3[] AdjacentOffsets =
+        {
+            new IntVec3(0, 0, 1),
+            new IntVec3(1, 0, 1),
+            new IntVec3(1, 0, 0),
+            new IntVec3(1, 0, -1),
+            new IntVec3(0, 0, -1),
+            new IntVec3(-1, 0, -1),
+            new IntVec3(-1, 0, 0),
+            new IntVec3(-1, 0, 1)
+        };
+
+        public static bool Prefix(Pawn __instance, ref IntVec3 __result)
+        {
+            if (__instance == null || !__instance.Spawned) return true;
+
+            Building_Bed bed = __instance.CurrentBed();
+            if (!QuantumStartup.IsQuantum(bed)) return true;
+
+            Map map = __instance.Map;
+            CellRect bedRect = bed.OccupiedRect();
+            LocalTargetInfo target = new LocalTargetInfo(__instance);
+            List<IntVec3> candidates = new List<IntVec3>(AdjacentOffsets.Length);
+
+            for (int i = 0; i < AdjacentOffsets.Length; i++)
+            {
+                IntVec3 cell = __instance.Position + AdjacentOffsets[i];
+                if (!cell.InBounds(map) || !cell.Standable(map) || bedRect.Contains(cell)) continue;
+                if (cell.GetDoor(map) != null) continue;
+                if (!TouchPathEndModeUtility.IsAdjacentOrInsideAndAllowedToTouch(cell, target, map)) continue;
+
+                List<Thing> things = cell.GetThingList(map);
+                bool blocked = false;
+                for (int j = 0; j < things.Count; j++)
+                {
+                    Thing thing = things[j];
+                    if (thing.def.IsBed)
+                    {
+                        blocked = true;
+                        break;
+                    }
+
+                    Pawn otherPawn = thing as Pawn;
+                    if (otherPawn != null && otherPawn != __instance &&
+                        otherPawn.GetPosture() != PawnPosture.LayingInBed)
+                    {
+                        blocked = true;
+                        break;
+                    }
+                }
+
+                if (!blocked) candidates.Add(cell);
+            }
+
+            if (candidates.Count == 0) return true;
+
+            int slotIndex = bed.GetCurOccupantSlotIndex(__instance);
+            __result = candidates[slotIndex % candidates.Count];
+            return false;
+        }
+    }
+
     [HarmonyPatch(typeof(CompAssignableToPawn), "get_MaxAssignedPawnsCount")]
     public static class QuantumOwners
     {

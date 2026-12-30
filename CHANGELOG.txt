@@ -1,3 +1,6 @@
+1.1.45
+- [수정] 공유 슬롯 환자마다 서로 다른 치료 접근 위치를 사용하도록 수정해 의료진이 한 칸으로 몰리는 문제 완화.
+
 1.1.44
 - [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
 
