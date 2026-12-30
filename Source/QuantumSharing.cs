@@ -76,22 +76,25 @@ namespace Lilly.QuantumBed
         }
     }
 
-    // Each virtual patient slot needs its own reachable approach cell for tending.
-    // Without this, all overlapping patients expose the same Pawn.InteractionCell and
-    // multiple doctors converge on one tile.
+    // Give each overlapping patient a separate cardinal interaction cell.
+    // This prevents multiple doctors from trying to stand on the same tile.
     [HarmonyPatch(typeof(Pawn), "get_InteractionCell")]
     public static class QuantumTreatmentInteractionCell
     {
-        private static readonly IntVec3[] AdjacentOffsets =
+        private static readonly IntVec3[] HorizontalOffsets =
         {
             new IntVec3(0, 0, 1),
-            new IntVec3(1, 0, 1),
-            new IntVec3(1, 0, 0),
-            new IntVec3(1, 0, -1),
             new IntVec3(0, 0, -1),
-            new IntVec3(-1, 0, -1),
             new IntVec3(-1, 0, 0),
-            new IntVec3(-1, 0, 1)
+            new IntVec3(1, 0, 0)
+        };
+
+        private static readonly IntVec3[] VerticalOffsets =
+        {
+            new IntVec3(-1, 0, 0),
+            new IntVec3(1, 0, 0),
+            new IntVec3(0, 0, 1),
+            new IntVec3(0, 0, -1)
         };
 
         public static bool Prefix(Pawn __instance, ref IntVec3 __result)
@@ -103,15 +106,14 @@ namespace Lilly.QuantumBed
 
             Map map = __instance.Map;
             CellRect bedRect = bed.OccupiedRect();
-            LocalTargetInfo target = new LocalTargetInfo(__instance);
-            List<IntVec3> candidates = new List<IntVec3>(AdjacentOffsets.Length);
+            IntVec3[] offsets = bed.Rotation.IsHorizontal ? HorizontalOffsets : VerticalOffsets;
+            List<IntVec3> candidates = new List<IntVec3>(offsets.Length);
 
-            for (int i = 0; i < AdjacentOffsets.Length; i++)
+            for (int i = 0; i < offsets.Length; i++)
             {
-                IntVec3 cell = __instance.Position + AdjacentOffsets[i];
+                IntVec3 cell = __instance.Position + offsets[i];
                 if (!cell.InBounds(map) || !cell.Standable(map) || bedRect.Contains(cell)) continue;
                 if (cell.GetDoor(map) != null) continue;
-                if (!TouchPathEndModeUtility.IsAdjacentOrInsideAndAllowedToTouch(cell, target, map)) continue;
 
                 List<Thing> things = cell.GetThingList(map);
                 bool blocked = false;
@@ -125,8 +127,7 @@ namespace Lilly.QuantumBed
                     }
 
                     Pawn otherPawn = thing as Pawn;
-                    if (otherPawn != null && otherPawn != __instance &&
-                        otherPawn.GetPosture() != PawnPosture.LayingInBed)
+                    if (otherPawn != null && otherPawn != __instance)
                     {
                         blocked = true;
                         break;
@@ -140,6 +141,52 @@ namespace Lilly.QuantumBed
 
             int slotIndex = bed.GetCurOccupantSlotIndex(__instance);
             __result = candidates[slotIndex % candidates.Count];
+            return false;
+        }
+    }
+
+    // Pawns assigned to the same Quantum Bed may occupy its shared sleeping cell.
+    // Keep normal collision rules for every other cell and for unrelated pawns.
+    [HarmonyPatch(typeof(PawnUtility), nameof(PawnUtility.PawnBlockingPathAt))]
+    public static class QuantumBedPawnStacking
+    {
+        private static Building_Bed QuantumBedFor(Pawn pawn)
+        {
+            if (pawn == null || !pawn.Spawned) return null;
+
+            Building_Bed currentBed = pawn.CurrentBed();
+            if (QuantumStartup.IsQuantum(currentBed)) return currentBed;
+
+            if (pawn.CurJob != null && pawn.CurJob.def == JobDefOf.LayDown)
+            {
+                Building_Bed targetBed = pawn.CurJob.targetA.Thing as Building_Bed;
+                if (QuantumStartup.IsQuantum(targetBed)) return targetBed;
+            }
+
+            return null;
+        }
+
+        public static bool Prefix(IntVec3 c, Pawn forPawn, ref Pawn __result)
+        {
+            if (forPawn == null || !forPawn.Spawned) return true;
+
+            Building_Bed bed = QuantumBedFor(forPawn);
+            if (!QuantumStartup.IsQuantum(bed) || c != bed.GetSleepingSlotPos(0)) return true;
+
+            List<Thing> things = c.GetThingList(forPawn.Map);
+            bool foundOtherPatient = false;
+            for (int i = 0; i < things.Count; i++)
+            {
+                Pawn otherPawn = things[i] as Pawn;
+                if (otherPawn == null || otherPawn == forPawn || otherPawn.Downed) continue;
+                if (otherPawn.HostileTo(forPawn)) return true;
+                if (QuantumBedFor(otherPawn) != bed) return true;
+                foundOtherPatient = true;
+            }
+
+            if (!foundOtherPatient) return true;
+
+            __result = null;
             return false;
         }
     }
