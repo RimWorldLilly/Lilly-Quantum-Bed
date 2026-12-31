@@ -213,7 +213,7 @@ namespace Lilly.QuantumBed
             if ((pawn.Position - cell).LengthHorizontalSquared > 225) return true;
 
             Room rootRoom = pawn.GetRoom(RegionType.Set_Passable);
-            if (pawn.HostFaction != null && cell.GetRoom(map, RegionType.Set_Passable) != rootRoom)
+            if (pawn.HostFaction != null && cell.GetRoom(map) != rootRoom)
                 return true;
 
             if (!cell.Standable(map) || cell.ContainsStaticFire(map) || cell.ContainsTrap(map) ||
