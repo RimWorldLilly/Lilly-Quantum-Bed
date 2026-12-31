@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using RimWorld;
 using Verse;
@@ -9,9 +10,103 @@ namespace Lilly.QuantumBed
     [StaticConstructorOnStartup]
     public static class QuantumStartup
     {
+        private sealed class CareCellCache
+        {
+            public Map Map;
+            public IntVec3 BedPosition;
+            public Rot4 Rotation;
+            public int NextRadius = 1;
+            public readonly List<IntVec3> Cells = new List<IntVec3>();
+
+            public void Reset(Building_Bed bed)
+            {
+                Map = bed.Map;
+                BedPosition = bed.Position;
+                Rotation = bed.Rotation;
+                NextRadius = 1;
+                Cells.Clear();
+            }
+        }
+
+        private static readonly ConditionalWeakTable<Building_Bed, CareCellCache> careCellCaches =
+            new ConditionalWeakTable<Building_Bed, CareCellCache>();
+
         static QuantumStartup() { new Harmony("Lilly.QuantumBed").PatchAll(); }
         public static int Slots => QuantumMod.Settings?.slots ?? 32;
         public static bool IsQuantum(Building_Bed bed) => bed != null && bed.def.defName == "Lilly_QuantumBed";
+
+        // Keep one deterministic service cell per virtual occupant. Temporary pawns and
+        // dropped items must not change the mapping while a doctor or warden is travelling.
+        public static bool TryGetCareCell(Building_Bed bed, int slotIndex, out IntVec3 result)
+        {
+            result = IntVec3.Invalid;
+            if (!IsQuantum(bed) || !bed.Spawned || slotIndex < 0) return false;
+
+            CareCellCache cache = careCellCaches.GetValue(bed, _ => new CareCellCache());
+            if (cache.Map != bed.Map || cache.BedPosition != bed.Position || cache.Rotation != bed.Rotation)
+                cache.Reset(bed);
+
+            EnsureCareCells(bed, cache, slotIndex + 1);
+            if (slotIndex >= cache.Cells.Count) return false;
+
+            IntVec3 candidate = cache.Cells[slotIndex];
+            if (!IsCareCellCandidate(bed, candidate))
+            {
+                // Rebuild only when static map geometry invalidates the assigned cell.
+                // Pawn and item occupancy is deliberately ignored to keep the cell stable.
+                cache.Reset(bed);
+                EnsureCareCells(bed, cache, slotIndex + 1);
+                if (slotIndex >= cache.Cells.Count) return false;
+                candidate = cache.Cells[slotIndex];
+                if (!IsCareCellCandidate(bed, candidate)) return false;
+            }
+
+            result = candidate;
+            return true;
+        }
+
+        private static void EnsureCareCells(Building_Bed bed, CareCellCache cache, int requiredCount)
+        {
+            CellRect bedRect = bed.OccupiedRect();
+            const int MaximumSearchRadius = 64;
+
+            while (cache.Cells.Count < requiredCount && cache.NextRadius <= MaximumSearchRadius)
+            {
+                int radius = cache.NextRadius++;
+                int minX = bedRect.minX - radius;
+                int maxX = bedRect.maxX + radius;
+                int minZ = bedRect.minZ - radius;
+                int maxZ = bedRect.maxZ + radius;
+
+                // Walk the perimeter of each expanding ring. The order is deterministic
+                // and does not depend on which workers or item stacks currently occupy it.
+                for (int z = minZ; z <= maxZ && cache.Cells.Count < requiredCount; z++)
+                {
+                    for (int x = minX; x <= maxX && cache.Cells.Count < requiredCount; x++)
+                    {
+                        if (x != minX && x != maxX && z != minZ && z != maxZ) continue;
+
+                        IntVec3 cell = new IntVec3(x, 0, z);
+                        if (IsCareCellCandidate(bed, cell))
+                            cache.Cells.Add(cell);
+                    }
+                }
+            }
+        }
+
+        private static bool IsCareCellCandidate(Building_Bed bed, IntVec3 cell)
+        {
+            Map map = bed.Map;
+            if (!cell.InBounds(map) || bed.OccupiedRect().Contains(cell) ||
+                !cell.Standable(map) || cell.GetDoor(map) != null)
+                return false;
+
+            List<Thing> things = cell.GetThingList(map);
+            for (int i = 0; i < things.Count; i++)
+                if (things[i].def.IsBed) return false;
+
+            return true;
+        }
     }
 
     [HarmonyPatch(typeof(Building_Bed), "get_SleepingSlotsCount")]
@@ -76,27 +171,10 @@ namespace Lilly.QuantumBed
         }
     }
 
-    // Give each overlapping patient a separate cardinal interaction cell.
-    // This prevents multiple doctors from trying to stand on the same tile.
+    // A patient's service cell stays fixed for its virtual slot, even while a worker stands on it.
     [HarmonyPatch(typeof(Pawn), "get_InteractionCell")]
     public static class QuantumTreatmentInteractionCell
     {
-        private static readonly IntVec3[] HorizontalOffsets =
-        {
-            new IntVec3(0, 0, 1),
-            new IntVec3(0, 0, -1),
-            new IntVec3(-1, 0, 0),
-            new IntVec3(1, 0, 0)
-        };
-
-        private static readonly IntVec3[] VerticalOffsets =
-        {
-            new IntVec3(-1, 0, 0),
-            new IntVec3(1, 0, 0),
-            new IntVec3(0, 0, 1),
-            new IntVec3(0, 0, -1)
-        };
-
         public static bool Prefix(Pawn __instance, ref IntVec3 __result)
         {
             if (__instance == null || !__instance.Spawned) return true;
@@ -104,66 +182,52 @@ namespace Lilly.QuantumBed
             Building_Bed bed = __instance.CurrentBed();
             if (!QuantumStartup.IsQuantum(bed)) return true;
 
-            Map map = __instance.Map;
-            CellRect bedRect = bed.OccupiedRect();
-            IntVec3[] offsets = bed.Rotation.IsHorizontal ? HorizontalOffsets : VerticalOffsets;
-            // There are at most four cardinal candidates. Keep them in locals rather
-            // than allocating a temporary List every time InteractionCell is queried.
-            IntVec3 candidate0 = default(IntVec3);
-            IntVec3 candidate1 = default(IntVec3);
-            IntVec3 candidate2 = default(IntVec3);
-            IntVec3 candidate3 = default(IntVec3);
-            int candidateCount = 0;
-
-            for (int i = 0; i < offsets.Length; i++)
-            {
-                IntVec3 cell = __instance.Position + offsets[i];
-                if (!cell.InBounds(map) || !cell.Standable(map) || bedRect.Contains(cell)) continue;
-                if (cell.GetDoor(map) != null) continue;
-
-                List<Thing> things = cell.GetThingList(map);
-                bool blocked = false;
-                for (int j = 0; j < things.Count; j++)
-                {
-                    Thing thing = things[j];
-                    if (thing.def.IsBed)
-                    {
-                        blocked = true;
-                        break;
-                    }
-
-                    Pawn otherPawn = thing as Pawn;
-                    if (otherPawn != null && otherPawn != __instance)
-                    {
-                        blocked = true;
-                        break;
-                    }
-                }
-
-                if (blocked) continue;
-
-                switch (candidateCount)
-                {
-                    case 0: candidate0 = cell; break;
-                    case 1: candidate1 = cell; break;
-                    case 2: candidate2 = cell; break;
-                    default: candidate3 = cell; break;
-                }
-                candidateCount++;
-            }
-
-            if (candidateCount == 0) return true;
-
             int slotIndex = bed.GetCurOccupantSlotIndex(__instance);
-            if (slotIndex < 0) return true;
+            IntVec3 cell;
+            if (slotIndex < 0 || !QuantumStartup.TryGetCareCell(bed, slotIndex, out cell)) return true;
 
-            switch (slotIndex % candidateCount)
-            {
-                case 0: __result = candidate0; break;
-                case 1: __result = candidate1; break;
-                case 2: __result = candidate2; break;
-                default: __result = candidate3; break;
-            }
+            __result = cell;
+            return false;
+        }
+    }
+
+    // Prisoner food deliveries use SpotToChewStandingNear to choose the drop-off cell.
+    // Use the same per-occupant cell mapping so stacked prisoners do not share a delivery target.
+    [HarmonyPatch(typeof(RCellFinder), nameof(RCellFinder.SpotToChewStandingNear))]
+    public static class QuantumPrisonerFoodDeliveryCell
+    {
+        public static bool Prefix(Pawn pawn, Thing ingestible, ref IntVec3 __result)
+        {
+            if (pawn == null || !pawn.Spawned || ingestible == null || !ingestible.def.IsIngestible)
+                return true;
+
+            Building_Bed bed = pawn.CurrentBed();
+            if (!QuantumStartup.IsQuantum(bed)) return true;
+
+            int slotIndex = bed.GetCurOccupantSlotIndex(pawn);
+            IntVec3 cell;
+            if (slotIndex < 0 || !QuantumStartup.TryGetCareCell(bed, slotIndex, out cell))
+                return true;
+
+            Map map = pawn.Map;
+            if ((pawn.Position - cell).LengthHorizontalSquared > 225) return true;
+
+            Room rootRoom = pawn.GetRoom(RegionType.Set_Passable);
+            if (pawn.HostFaction != null && cell.GetRoom(map, RegionType.Set_Passable) != rootRoom)
+                return true;
+
+            if (!cell.Standable(map) || cell.ContainsStaticFire(map) || cell.ContainsTrap(map) ||
+                cell.GetDangerFor(pawn, map) != Danger.None)
+                return true;
+
+            Region region = cell.GetRegion(map, RegionType.Set_Passable);
+            if (region == null || region.type == RegionType.Portal) return true;
+
+            IntVec3 ingestionSpot;
+            if (!Toils_Ingest.TryFindAdjacentIngestionPlaceSpot(cell, ingestible.def, pawn, out ingestionSpot))
+                return true;
+
+            __result = cell;
             return false;
         }
     }
