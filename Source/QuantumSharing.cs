@@ -107,7 +107,13 @@ namespace Lilly.QuantumBed
             Map map = __instance.Map;
             CellRect bedRect = bed.OccupiedRect();
             IntVec3[] offsets = bed.Rotation.IsHorizontal ? HorizontalOffsets : VerticalOffsets;
-            List<IntVec3> candidates = new List<IntVec3>(offsets.Length);
+            // There are at most four cardinal candidates. Keep them in locals rather
+            // than allocating a temporary List every time InteractionCell is queried.
+            IntVec3 candidate0 = default(IntVec3);
+            IntVec3 candidate1 = default(IntVec3);
+            IntVec3 candidate2 = default(IntVec3);
+            IntVec3 candidate3 = default(IntVec3);
+            int candidateCount = 0;
 
             for (int i = 0; i < offsets.Length; i++)
             {
@@ -134,13 +140,30 @@ namespace Lilly.QuantumBed
                     }
                 }
 
-                if (!blocked) candidates.Add(cell);
+                if (blocked) continue;
+
+                switch (candidateCount)
+                {
+                    case 0: candidate0 = cell; break;
+                    case 1: candidate1 = cell; break;
+                    case 2: candidate2 = cell; break;
+                    default: candidate3 = cell; break;
+                }
+                candidateCount++;
             }
 
-            if (candidates.Count == 0) return true;
+            if (candidateCount == 0) return true;
 
             int slotIndex = bed.GetCurOccupantSlotIndex(__instance);
-            __result = candidates[slotIndex % candidates.Count];
+            if (slotIndex < 0) return true;
+
+            switch (slotIndex % candidateCount)
+            {
+                case 0: __result = candidate0; break;
+                case 1: __result = candidate1; break;
+                case 2: __result = candidate2; break;
+                default: __result = candidate3; break;
+            }
             return false;
         }
     }
