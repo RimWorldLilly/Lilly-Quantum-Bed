@@ -13,9 +13,6 @@ namespace Lilly.QuantumBed
         public bool restoreParts = true;
         public int slots = 32;
         public int maximumSlots = 256;
-        private string slotsBuffer = "32";
-        private string maximumSlotsBuffer = "256";
-
         public override void ExposeData()
         {
             Scribe_Values.Look(ref heal, "heal", true);
@@ -29,8 +26,6 @@ namespace Lilly.QuantumBed
             {
                 maximumSlots = Mathf.Clamp(maximumSlots, 1, 4096);
                 slots = Mathf.Clamp(slots, 1, maximumSlots);
-                slotsBuffer = slots.ToString();
-                maximumSlotsBuffer = maximumSlots.ToString();
             }
         }
     }
@@ -38,9 +33,14 @@ namespace Lilly.QuantumBed
     public class QuantumMod : Mod
     {
         public static QuantumSettings Settings;
+        private string slotsBuffer = "32";
+        private string maximumSlotsBuffer = "256";
+
         public QuantumMod(ModContentPack content) : base(content)
         {
             Settings = GetSettings<QuantumSettings>();
+            slotsBuffer = Settings.slots.ToString();
+            maximumSlotsBuffer = Settings.maximumSlots.ToString();
         }
 
         public override string SettingsCategory() => "Lilly Quantum Bed";
