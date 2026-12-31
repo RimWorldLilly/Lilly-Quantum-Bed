@@ -6,4 +6,5 @@
   <LQB_Mood>Restore mood</LQB_Mood>
   <LQB_Rest>Restore rest</LQB_Rest>
   <LQB_Slots>Shared bed capacity</LQB_Slots>
+  <LQB_MaximumSlots>Maximum configurable bed capacity</LQB_MaximumSlots>
 </LanguageData>
