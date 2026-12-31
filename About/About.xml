@@ -14,7 +14,7 @@
 [사용 방법]
 1. 건축 > 가구에서 **Quantum Bed(양자 침대)**를 선택해 배치합니다. 건설 비용은 강철 100개와 산업용 부품 10개입니다.
 2. 다른 침대와 마찬가지로 폰을 침대에 배정합니다. 여러 폰이 같은 침대의 가상 수면 슬롯을 공유할 수 있으며, 기본 동시 사용 인원은 32명입니다.
-3. 옵션 > 모드 설정에서 양자 침대의 동시 사용 인원(1~256명), 해로운 건강 상태 제거, 결손 신체 부위 복원, 휴식·기분·기타 욕구 회복을 각각 설정합니다.
+3. 옵션 > 모드 설정에서 양자 침대의 동시 사용 인원(기본 설정 범위 1~256명, 상한은 모드 옵션에서 1~4096명으로 조정 가능), 해로운 건강 상태 제거, 결손 신체 부위 복원, 휴식·기분·기타 욕구 회복을 각각 설정합니다.
 4. 회복 효과는 폰이 실제로 침대에서 휴식 중일 때 약 250틱 주기로 적용됩니다. 설정을 바꿔도 즉시 치료되는 것은 아닙니다.
 
 [주의 및 검증 상태]
@@ -26,7 +26,7 @@ Lilly Quantum Bed is a special 1×2 bed that lets multiple pawns share the same 
 [How to use]
 1. Open **Architect > Furniture** and place **Quantum Bed**. It costs 100 Steel and 10 Industrial Components.
 2. Assign pawns to it using the normal bed-assignment interface. Multiple pawns can share its virtual sleeping slots; the default capacity is 32.
-3. In **Options > Mod Settings**, configure shared capacity (1–256), harmful-health-condition removal, missing-body-part restoration, and recovery of Rest, Mood, and other needs independently.
+3. In **Options > Mod Settings**, configure shared capacity (default range 1–256; its configurable ceiling can be set from 1 to 4,096), harmful-health-condition removal, missing-body-part restoration, and recovery of Rest, Mood, and other needs independently.
 4. Recovery runs approximately every 250 ticks while a pawn is actually resting in the bed. Changes do not heal occupants immediately.
 
 [Warnings and testing status]
@@ -44,7 +44,7 @@ https://github.com/RimWorldLilly/Lilly-Quantum-Bed/blob/main/README.md
 Copyright holder: Copyright (C) 2026 Lilly
 License: GNU General Public License v3.0 only (GPL-3.0-only)
 Full license text: https://github.com/RimWorldLilly/Lilly-Quantum-Bed/blob/main/LICENSE</description>
-  <modVersion IgnoreIfNoMatchingField="True">1.1.51</modVersion>
+  <modVersion IgnoreIfNoMatchingField="True">1.1.52</modVersion>
 </ModMetaData>
 
 
