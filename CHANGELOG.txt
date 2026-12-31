@@ -1,3 +1,6 @@
+1.1.51
+- [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
+
 1.1.50
 - [최적화] 의료진 접근 위치를 계산할 때 최대 네 후보를 로컬 변수에 보관해 임시 List 할당 제거.
 - [수정] 점유 슬롯 인덱스가 유효하지 않으면 기본 InteractionCell 계산으로 되돌아가도록 방어 처리.
@@ -73,6 +76,7 @@ v1.1.32
 
 1.0.1
 - Initial quantum bed definition and occupant recovery component.
+
 
 
 
