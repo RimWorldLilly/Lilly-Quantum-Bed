@@ -1,3 +1,6 @@
+1.1.58
+- [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
+
 1.1.52
 - [옵션] 양자 침대 동시 사용 인원의 최대 설정 상한을 별도 옵션으로 제공
 - [수정] 기본 상한 256명은 유지하며 1~4096명 범위에서 변경 가능
@@ -83,6 +86,7 @@ v1.1.32
 
 1.0.1
 - Initial quantum bed definition and occupant recovery component.
+
 
 
 
