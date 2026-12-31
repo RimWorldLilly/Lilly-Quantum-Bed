@@ -1,3 +1,6 @@
+1.1.61
+- [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
+
 1.1.60
 - [빌드 수정] RimWorld 1.7 참조 API에 맞춰 수감자 음식 배달 위치의 방 조회 호출을 수정.
 
@@ -94,3 +97,4 @@ v1.1.33
 
 1.0.1
 - Initial quantum bed definition and occupant recovery component.
+
