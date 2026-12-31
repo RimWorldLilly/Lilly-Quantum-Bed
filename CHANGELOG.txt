@@ -1,3 +1,6 @@
+1.1.62
+- [수정] 음식 배달 목적지에 바닐라와 동일한 배치 차단물 및 목적지 예약 검사를 추가해 이미 사용 중인 칸으로 반복 배달하지 않도록 수정.
+
 1.1.61
 - [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
 

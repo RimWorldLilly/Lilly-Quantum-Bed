@@ -216,6 +216,12 @@ namespace Lilly.QuantumBed
             if (pawn.HostFaction != null && cell.GetRoom(map) != rootRoom)
                 return true;
 
+            // Mirror vanilla's drop-cell validation. An occupied cell or another pawn's
+            // destination reservation must not become a repeated delivery target.
+            if (!map.pawnDestinationReservationManager.CanReserve(cell, pawn, false) ||
+                GenPlace.HaulPlaceBlockerIn(null, cell, map, false) != null)
+                return true;
+
             if (!cell.Standable(map) || cell.ContainsStaticFire(map) || cell.ContainsTrap(map) ||
                 cell.GetDangerFor(pawn, map) != Danger.None)
                 return true;
