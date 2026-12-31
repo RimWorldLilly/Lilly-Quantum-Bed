@@ -6,4 +6,5 @@
   <LQB_Mood>기분 회복</LQB_Mood>
   <LQB_Rest>휴식 회복</LQB_Rest>
   <LQB_Slots>동시 사용 인원</LQB_Slots>
+  <LQB_MaximumSlots>침대 동시 사용 인원 설정 상한</LQB_MaximumSlots>
 </LanguageData>
