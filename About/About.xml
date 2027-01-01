@@ -19,7 +19,7 @@
 5. 회복 효과는 폰이 실제로 침대에서 휴식 중일 때 약 250틱 주기로 적용됩니다. 설정을 바꿔도 즉시 치료되는 것은 아닙니다.
 
 [주의 및 검증 상태]
-해로운 건강 상태 제거는 다른 모드가 추가한 상태에도 영향을 줄 수 있습니다. 결손 부위 복원은 의수·의족·임플란트를 제거하지 않습니다. 동시 사용 인원을 낮추면 기존 예약/사용 상태가 남을 수 있습니다. 2026-12-30 GitHub Actions Windows/.NET SDK 10 빌드 성공 및 DLL 반영을 완료했습니다. 다만 실제 게임 내 다중 환자 동시 휴식·치료·이동 충돌·의료진 접근 동작은 아직 검증되지 않았으므로 중요한 세이브를 백업하고 별도 테스트 환경에서 확인하세요. Harmony가 필요합니다.
+해로운 건강 상태 제거는 다른 모드가 추가한 상태에도 영향을 줄 수 있습니다. 결손 부위 복원은 의수·의족·임플란트를 제거하지 않습니다. 동시 사용 인원을 낮추면 기존 예약/사용 상태가 남을 수 있습니다. 2027-01-01 GitHub Actions Windows/.NET SDK 10 빌드 성공 및 DLL 반영을 완료했습니다. 다만 실제 게임 내 다중 환자 동시 휴식·치료·이동 충돌·의료진 접근 동작은 아직 검증되지 않았으므로 중요한 세이브를 백업하고 별도 테스트 환경에서 확인하세요. Harmony가 필요합니다.
 
 [English]
 Lilly Quantum Bed is a special 1×2 bed that lets multiple pawns share the same sleeping position through virtual slots. It does not stack separate bed buildings on the same tiles.
@@ -32,7 +32,7 @@ Lilly Quantum Bed is a special 1×2 bed that lets multiple pawns share the same 
 5. Recovery runs approximately every 250 ticks while a pawn is actually resting in the bed. Changes do not heal occupants immediately.
 
 [Warnings and testing status]
-Harmful-condition removal may also affect conditions added by other mods. Missing-part restoration does not remove prosthetics or implants. Reducing the capacity may leave existing ownership or user assignments. The Windows/.NET SDK 10 GitHub Actions build succeeded and the DLL was committed on December 30, 2026. In-game behavior for multiple overlapping patients, simultaneous tending, movement collision, and doctor access has not yet been verified; back up important saves and test separately before relying on it. Harmony is required.
+Harmful-condition removal may also affect conditions added by other mods. Missing-part restoration does not remove prosthetics or implants. Reducing the capacity may leave existing ownership or user assignments. The Windows/.NET SDK 10 GitHub Actions build succeeded and the DLL was committed on January 1, 2027. In-game behavior for multiple overlapping patients, simultaneous tending, movement collision, and doctor access has not yet been verified; back up important saves and test separately before relying on it. Harmony is required.
 
 [More details]
 https://github.com/RimWorldLilly/Lilly-Quantum-Bed/blob/main/README.md

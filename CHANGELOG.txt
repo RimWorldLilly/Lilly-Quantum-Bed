@@ -1,4 +1,5 @@
 1.1.65
+- [수정] 양자 침대 전용 소유자 할당 컴포넌트에도 가상 슬롯 용량을 적용해 소유자 지정 창이 첫 폰 지정 후 닫히는 현상을 수정.
 - [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.
 
 1.1.63
