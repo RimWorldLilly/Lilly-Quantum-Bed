@@ -1,9 +1,12 @@
 # Lilly Quantum Bed
 
+The colonist-bed shortage alert counts each Quantum Bed virtual slot as an independent sleeping place. Vanilla double-bed partner-sharing rules remain unchanged.
+
 RimWorld 1.7용 양자 침대 모드. Harmony 1.7이 필요합니다.
 
 ## 기능
 - 단일 침대에 여러 폰이 같은 위치에서 동시 휴식하는 가상 슬롯 방식. 기본 32명, 기본 상한 256명이며 모드 옵션에서 최대 4096명까지 조정할 수 있습니다. 소유자 지정도 동일한 가상 슬롯 용량을 사용합니다.
+- 침대 부족 경고도 양자 침대의 가상 슬롯을 각각 독립된 정착민 수용 인원으로 계산합니다. 바닐라 일반 2인용 침대의 부부 공유 규칙은 유지합니다.
 - 같은 양자 침대를 이용하는 환자끼리는 공유 수면 칸에서 이동 충돌을 일으키지 않도록 처리합니다.
 - 겹쳐 누운 환자마다 슬롯별로 고정된 의료 접근 위치를 배정합니다. 작업자가 해당 위치에 서거나 음식이 놓여도 목표 위치가 재계산되지 않습니다.
 - 수감자 음식 배달도 가상 슬롯별 별도 배달 위치를 사용해 여러 환자가 같은 위치를 반복 예약하는 현상을 방지합니다.

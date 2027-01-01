@@ -346,4 +346,72 @@ namespace Lilly.QuantumBed
                 __result = __instance.AssignedPawnsForReading.Count < QuantumStartup.Slots;
         }
     }
+
+    // Vanilla's bed-shortage alert treats every bed with more than one sleeping slot
+    // as one double bed. Count each Quantum Bed virtual slot as an independent
+    // colonist sleeping place instead, while preserving vanilla double-bed rules.
+    [HarmonyPatch(typeof(Alert_NeedColonistBeds), "NeedColonistBeds")]
+    public static class QuantumColonistBedAlert
+    {
+        public static bool Prefix(Map map, ref bool __result)
+        {
+            if (map == null || !map.IsPlayerHome)
+            {
+                __result = false;
+                return false;
+            }
+
+            int singleBedCapacity = 0;
+            int doubleBedCount = 0;
+            List<Building> buildings = map.listerBuildings.allBuildingsColonist;
+            for (int i = 0; i < buildings.Count; i++)
+            {
+                Building_Bed bed = buildings[i] as Building_Bed;
+                if (bed == null || bed.ForPrisoners || bed.Medical ||
+                    !bed.def.building.bed_humanlike)
+                    continue;
+
+                if (QuantumStartup.IsQuantum(bed))
+                    singleBedCapacity += QuantumStartup.Slots;
+                else if (bed.SleepingSlotsCount == 1)
+                    singleBedCapacity++;
+                else
+                    doubleBedCount++;
+            }
+
+            int singleColonistCount = 0;
+            int partneredColonistCount = 0;
+            foreach (Pawn pawn in map.mapPawns.FreeColonistsSpawned)
+            {
+                Pawn partner = LovePartnerRelationUtility.ExistingMostLikedLovePartner(pawn, false);
+                if (partner == null || !partner.Spawned || partner.Map != pawn.Map ||
+                    partner.Faction != Faction.OfPlayer || partner.HostFaction != null)
+                    singleColonistCount++;
+                else
+                    partneredColonistCount++;
+            }
+
+            // Couples may share ordinary vanilla double beds. A Quantum Bed instead
+            // contributes one independent virtual place per occupant, including couples.
+            for (int i = 0; i < partneredColonistCount / 2; i++)
+            {
+                if (doubleBedCount > 0)
+                    doubleBedCount--;
+                else
+                    singleBedCapacity -= 2;
+            }
+
+            for (int i = 0; i < singleColonistCount; i++)
+            {
+                if (doubleBedCount > 0)
+                    doubleBedCount--;
+                else
+                    singleBedCapacity--;
+            }
+
+            __result = singleBedCapacity < 0 || doubleBedCount < 0;
+            return false;
+        }
+    }
+
 }

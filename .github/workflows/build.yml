@@ -73,8 +73,15 @@ jobs:
 
           $changelogPath = "CHANGELOG.txt"
           $changelog = Get-Content $changelogPath -Raw
-          $entry = "$version`r`n- [Build] Compile and update Assemblies/Lilly.QuantumBed.dll.`r`n`r`n"
-          Set-Content -Path $changelogPath -Value ($entry + $changelog) -Encoding utf8
+          $entry = "- [Build] Compile and update Assemblies/Lilly.QuantumBed.dll."
+          $versionPattern = "(?m)^" + [regex]::Escape($version) + "[ \t]*\r?\n"
+          if ([regex]::IsMatch($changelog, $versionPattern)) {
+            $changelog = [regex]::Replace($changelog, $versionPattern, { param($m) $m.Value + $entry + "`r`n" }, 1)
+          }
+          else {
+            $changelog = "$version`r`n$entry`r`n`r`n" + $changelog
+          }
+          Set-Content -Path $changelogPath -Value $changelog -Encoding utf8
 
           git add -- "About/About.xml" "CHANGELOG.txt"
           git commit -m "Build: update Assemblies/Lilly.QuantumBed.dll [skip ci]"
