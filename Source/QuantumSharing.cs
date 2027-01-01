@@ -314,4 +314,36 @@ namespace Lilly.QuantumBed
                 __result = __instance.AssignedPawnsForReading.Count < QuantumStartup.Slots;
         }
     }
+
+    // Bed assignment uses the bed-specific component. Patch its getters directly as well:
+    // the owner dialog closes immediately when MaxAssignedPawnsCount still reports 1.
+    [HarmonyPatch(typeof(CompAssignableToPawn_Bed), "get_MaxAssignedPawnsCount")]
+    public static class QuantumBedOwners
+    {
+        public static void Postfix(CompAssignableToPawn __instance, ref int __result)
+        {
+            if (QuantumStartup.IsQuantum(__instance.parent as Building_Bed))
+                __result = QuantumStartup.Slots;
+        }
+    }
+
+    [HarmonyPatch(typeof(CompAssignableToPawn_Bed), "get_TotalSlots")]
+    public static class QuantumBedTotalSlots
+    {
+        public static void Postfix(CompAssignableToPawn __instance, ref int __result)
+        {
+            if (QuantumStartup.IsQuantum(__instance.parent as Building_Bed))
+                __result = QuantumStartup.Slots;
+        }
+    }
+
+    [HarmonyPatch(typeof(CompAssignableToPawn_Bed), "get_HasFreeSlot")]
+    public static class QuantumBedFreeSlots
+    {
+        public static void Postfix(CompAssignableToPawn __instance, ref bool __result)
+        {
+            if (QuantumStartup.IsQuantum(__instance.parent as Building_Bed))
+                __result = __instance.AssignedPawnsForReading.Count < QuantumStartup.Slots;
+        }
+    }
 }
