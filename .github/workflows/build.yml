@@ -25,7 +25,52 @@ jobs:
           fetch-depth: 0
           persist-credentials: true
 
+      - name: Check whether the DLL is already built for the latest C# sources
+        id: build_check
+        shell: pwsh
+        run: |
+          $dllPath = "Assemblies/Lilly.QuantumBed.dll"
+
+          $sourceCommit = git log -1 --format=%H HEAD -- ':(glob)**/*.cs'
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to find the latest C# source commit."
+          }
+          $sourceCommit = if ($sourceCommit) { $sourceCommit.Trim() } else { "" }
+
+          $dllCommit = git log -1 --format=%H HEAD -- $dllPath
+          if ($LASTEXITCODE -ne 0) {
+            throw "Failed to find the latest DLL commit."
+          }
+          $dllCommit = if ($dllCommit) { $dllCommit.Trim() } else { "" }
+
+          Write-Host "Latest C# source commit: $sourceCommit"
+          Write-Host "Latest DLL commit: $dllCommit"
+
+          if (-not (Test-Path $dllPath) -or
+              [string]::IsNullOrWhiteSpace($sourceCommit) -or
+              [string]::IsNullOrWhiteSpace($dllCommit)) {
+            Write-Host "The DLL is missing or has no build history. A build is required."
+            Add-Content -Path $env:GITHUB_OUTPUT -Value "should_build=true" -Encoding utf8
+            exit 0
+          }
+
+          git merge-base --is-ancestor $sourceCommit $dllCommit
+          $ancestorExitCode = $LASTEXITCODE
+
+          if ($ancestorExitCode -eq 0) {
+            Write-Host "The DLL was committed at or after the latest C# source change. Skipping build."
+            Add-Content -Path $env:GITHUB_OUTPUT -Value "should_build=false" -Encoding utf8
+          }
+          elseif ($ancestorExitCode -eq 1) {
+            Write-Host "C# sources changed after the DLL. A build is required."
+            Add-Content -Path $env:GITHUB_OUTPUT -Value "should_build=true" -Encoding utf8
+          }
+          else {
+            throw "git merge-base failed with exit code $ancestorExitCode."
+          }
+
       - name: Check out RimWorldModBase reference DLLs
+        if: steps.build_check.outputs.should_build == 'true'
         uses: actions/checkout@v6
         with:
           repository: RimWorldLilly/RimWorldModBase
@@ -35,11 +80,13 @@ jobs:
           persist-credentials: false
 
       - name: Set up .NET SDK 10
+        if: steps.build_check.outputs.should_build == 'true'
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
 
       - name: Build mod
+        if: steps.build_check.outputs.should_build == 'true'
         shell: pwsh
         run: |
           $referenceRoot = Join-Path $env:GITHUB_WORKSPACE ".build/RimWorldModBase/dll"
@@ -53,6 +100,7 @@ jobs:
           }
 
       - name: Commit built DLL
+        if: steps.build_check.outputs.should_build == 'true'
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
