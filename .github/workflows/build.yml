@@ -27,6 +27,7 @@ jobs:
 
       - name: Check whether the DLL is already built for the latest C# sources
         id: build_check
+        if: github.event_name == 'push'
         shell: pwsh
         run: |
           $dllPath = "Assemblies/Lilly.QuantumBed.dll"
@@ -70,7 +71,7 @@ jobs:
           }
 
       - name: Check out RimWorldModBase reference DLLs
-        if: steps.build_check.outputs.should_build == 'true'
+        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
         uses: actions/checkout@v6
         with:
           repository: RimWorldLilly/RimWorldModBase
@@ -80,13 +81,13 @@ jobs:
           persist-credentials: false
 
       - name: Set up .NET SDK 10
-        if: steps.build_check.outputs.should_build == 'true'
+        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
         uses: actions/setup-dotnet@v6
         with:
           dotnet-version: "10.0.x"
 
       - name: Build mod
-        if: steps.build_check.outputs.should_build == 'true'
+        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
         shell: pwsh
         run: |
           $referenceRoot = Join-Path $env:GITHUB_WORKSPACE ".build/RimWorldModBase/dll"
@@ -100,7 +101,7 @@ jobs:
           }
 
       - name: Commit built DLL
-        if: steps.build_check.outputs.should_build == 'true'
+        if: github.event_name != 'push' || steps.build_check.outputs.should_build == 'true'
         shell: pwsh
         run: |
           git config user.name "github-actions[bot]"
